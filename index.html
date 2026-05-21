@@ -108,20 +108,30 @@
   .rank-item{
     display:flex;align-items:center;gap:12px;
     font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;
-    padding:12px 16px;border:1.5px solid var(--line);border-radius:9px;
-    background:rgba(255,255,255,.6);color:var(--ink);cursor:grab;
-    transition:background .15s,border-color .15s;
+    padding:10px 12px 10px 14px;border:1.5px solid var(--line);border-radius:9px;
+    background:rgba(255,255,255,.6);color:var(--ink);
+    transition:background .25s,border-color .25s,transform .25s;
   }
-  .rank-item:active{cursor:grabbing;}
-  .rank-item.dragging{opacity:.4;border-style:dashed;}
-  .rank-item.over{border-color:var(--gold);background:rgba(184,137,59,.1);}
+  .rank-item.moved{border-color:var(--gold);background:rgba(184,137,59,.12);}
   .rank-num{
     font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;
     width:26px;height:26px;border-radius:50%;flex-shrink:0;
     background:var(--ink);color:var(--cream);
     display:flex;align-items:center;justify-content:center;
   }
-  .rank-grip{margin-left:auto;color:var(--line);font-size:18px;letter-spacing:-2px;}
+  .rank-name{flex:1;}
+  .rank-arrows{display:flex;flex-direction:column;gap:3px;margin-left:auto;}
+  .rank-arrow{
+    width:34px;height:24px;padding:0;
+    border:1.5px solid var(--line);border-radius:6px;
+    background:var(--paper);color:var(--ink);
+    font-size:13px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s,border-color .15s,opacity .15s;
+  }
+  .rank-arrow:hover{background:rgba(184,137,59,.14);border-color:var(--gold);}
+  .rank-arrow:active{transform:scale(.9);}
+  .rank-arrow:disabled{opacity:.25;cursor:default;}
   .btn{
     width:100%; font-family:'Oswald',sans-serif; font-weight:600; font-size:15px;
     letter-spacing:.12em; text-transform:uppercase; color:var(--cream);
@@ -227,9 +237,9 @@ var ENIGMAS = {
   },
   4: {
     stampLabel:"Escale 04 - Correspondance",
-    type:"Classement - glisse dans le bon ordre",
+    type:"Classement - remets dans le bon ordre",
     question:"Remets les 5 langues les plus parlees du monde, de la 1re a la 5e place.",
-    hint:"Glisse les etiquettes. Une inversion = on valide quand meme.",
+    hint:"Utilise les fleches pour monter ou descendre chaque langue. Une inversion = on valide quand meme.",
     mode:"rank",
     items:["Anglais","Mandarin","Hindi","Espagnol","Francais"],
     letter:"E", caseNum:5,
@@ -294,9 +304,13 @@ function buildInput(E){
     // ordre melange au depart
     var order=[2,4,0,3,1];
     for(var k=0;k<order.length;k++){
-      h+='<div class="rank-item" draggable="true" data-name="'+E.items[order[k]]+'">'+
-         '<span class="rank-num">'+(k+1)+'</span>'+E.items[order[k]]+
-         '<span class="rank-grip">\u22ee\u22ee</span></div>';
+      h+='<div class="rank-item" data-name="'+E.items[order[k]]+'">'+
+         '<span class="rank-num">'+(k+1)+'</span>'+
+         '<span class="rank-name">'+E.items[order[k]]+'</span>'+
+         '<span class="rank-arrows">'+
+         '<button class="rank-arrow up" aria-label="Monter">\u25b2</button>'+
+         '<button class="rank-arrow down" aria-label="Descendre">\u25bc</button>'+
+         '</span></div>';
     }
     h+='</div><button class="btn" id="submit">Valider le classement</button>';
     return h+'<div class="feedback" id="feedback"></div>';
@@ -379,36 +393,30 @@ function renderEnigma(id){
   }
   else if(E.mode==="rank"){
     var list=document.getElementById('ranklist');
-    var dragEl=null;
-    function refreshNums(){
+    function refresh(){
       var items=list.querySelectorAll('.rank-item');
-      for(var i=0;i<items.length;i++)
+      for(var i=0;i<items.length;i++){
         items[i].querySelector('.rank-num').textContent=(i+1);
+        var up=items[i].querySelector('.up');
+        var down=items[i].querySelector('.down');
+        up.disabled=(i===0);
+        down.disabled=(i===items.length-1);
+      }
     }
-    list.addEventListener('dragstart',function(e){
-      dragEl=e.target.closest('.rank-item');
-      if(dragEl)dragEl.classList.add('dragging');
-    });
-    list.addEventListener('dragend',function(){
-      if(dragEl)dragEl.classList.remove('dragging');
-      list.querySelectorAll('.rank-item').forEach(function(x){x.classList.remove('over');});
-      dragEl=null;refreshNums();
-    });
-    list.addEventListener('dragover',function(e){
-      e.preventDefault();
-      var t=e.target.closest('.rank-item');
-      if(!t||t===dragEl)return;
-      list.querySelectorAll('.rank-item').forEach(function(x){x.classList.remove('over');});
-      t.classList.add('over');
-      var r=t.getBoundingClientRect();
-      var after=(e.clientY-r.top)/r.height>0.5;
-      if(after)t.after(dragEl);else t.before(dragEl);
-    });
-    // support tactile simple : fleches haut/bas au tap
-    list.querySelectorAll('.rank-item').forEach(function(it){
-      it.addEventListener('click',function(){
-        // tap = descend l'element (cycle simple pour mobile sans drag)
-      });
+    list.addEventListener('click',function(e){
+      var btn=e.target.closest('.rank-arrow');
+      if(!btn||btn.disabled)return;
+      var item=btn.closest('.rank-item');
+      if(btn.classList.contains('up')){
+        var prev=item.previousElementSibling;
+        if(prev)list.insertBefore(item,prev);
+      }else{
+        var next=item.nextElementSibling;
+        if(next)list.insertBefore(next,item);
+      }
+      item.classList.add('moved');
+      setTimeout(function(){item.classList.remove('moved');},400);
+      refresh();
     });
     var correctOrder=["Anglais","Mandarin","Hindi","Espagnol","Francais"];
     document.getElementById('submit').addEventListener('click',function(){
@@ -421,7 +429,7 @@ function renderEnigma(id){
         feedback.className='feedback right';
         feedback.textContent='Classement parfait ! \ud83c\udf89';
         setTimeout(win,800);
-      }else if(diffs<=2 && attempts>=1){
+      }else if(diffs<=2){
         // une simple inversion (2 cases) toleree
         feedback.className='feedback right';
         feedback.textContent='Presque parfait - on valide ! \ud83d\udc4d';
@@ -430,7 +438,7 @@ function renderEnigma(id){
         softFail();
       }
     });
-    refreshNums();
+    refresh();
   }
   else{
     var input=document.getElementById('answer');
