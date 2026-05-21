@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passeport de Voyage - Anniversaire de Sacha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f3e9d2; --cream-deep:#e8dabb; --paper:#f7efda;
+    --ink:#1f3253; --ink-soft:#2e4057; --gold:#b8893b; --gold-bright:#caa14e;
+    --stamp-red:#a8443a; --line:#c9b88f; --shadow:rgba(31,50,83,.18); --green:#3f7a4a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Cormorant Garamond',serif;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(184,137,59,.12), transparent 55%),
+      radial-gradient(ellipse at 85% 90%, rgba(31,50,83,.10), transparent 55%),
+      var(--cream);
+    color:var(--ink); min-height:100%;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 16px; position:relative;
+  }
+  body::before{
+    content:""; position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0;
+  }
+  .ticket{
+    position:relative; z-index:1; width:100%; max-width:560px;
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    box-shadow:0 18px 50px var(--shadow), inset 0 0 0 6px rgba(255,255,255,.35);
+    overflow:hidden; animation:rise .7s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98);}to{opacity:1;transform:none;}}
+  .stub{
+    background:var(--ink); color:var(--cream);
+    padding:18px 26px 16px; position:relative;
+    border-bottom:2px dashed rgba(243,233,210,.4);
+  }
+  .stub-row{display:flex;justify-content:space-between;align-items:center;}
+  .stub h1{
+    font-family:'Oswald',sans-serif; font-weight:600;
+    letter-spacing:.18em; font-size:13px; text-transform:uppercase;
+    color:var(--gold-bright);
+  }
+  .stub .plane{font-size:18px;}
+  .stub h2{
+    font-style:italic; font-weight:600; font-size:26px;
+    margin-top:2px; color:var(--cream);
+  }
+  .progress-pills{display:flex;gap:7px;margin-top:14px;}
+  .pill{
+    flex:1; height:7px; border-radius:4px;
+    background:rgba(243,233,210,.22); border:1px solid rgba(243,233,210,.3);
+  }
+  .pill.done{background:var(--gold-bright);border-color:var(--gold-bright);}
+  .pill.current{background:var(--stamp-red);border-color:var(--stamp-red);}
+  .body{padding:30px 28px 34px;position:relative;}
+  .body::before{
+    content:"\2708"; position:absolute; top:14px; right:22px;
+    font-size:66px; color:rgba(31,50,83,.05);
+    transform:rotate(18deg); pointer-events:none;
+  }
+  .stamp{
+    display:inline-block; font-family:'Oswald',sans-serif;
+    font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--stamp-red); border:2px solid var(--stamp-red);
+    border-radius:7px; padding:6px 12px; transform:rotate(-7deg);
+    opacity:.82; margin-bottom:18px;
+  }
+  .question-label{
+    font-family:'Oswald',sans-serif; font-size:12px;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--gold);
+    display:flex; align-items:center; gap:8px; margin-bottom:10px;
+  }
+  .question-label::after{content:"";flex:1;height:1px;background:var(--line);}
+  .question{font-size:24px;line-height:1.34;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  .hint-type{font-style:italic;font-size:16px;color:var(--ink-soft);opacity:.75;margin-bottom:18px;}
+  .country-shape{display:flex;justify-content:center;margin:8px 0 20px;}
+  .country-shape svg{width:140px;height:auto;filter:drop-shadow(0 4px 10px var(--shadow));}
+  input[type=text]{
+    width:100%; font-family:'Cormorant Garamond',serif; font-size:20px;
+    padding:14px 16px; border:1.5px solid var(--line); border-radius:9px;
+    background:rgba(255,255,255,.55); color:var(--ink); outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,137,59,.16);}
+  input[type=text]::placeholder{color:#9c8d6b;font-style:italic;}
+  /* QCM */
+  .choices{display:flex;flex-direction:column;gap:10px;}
+  .choice{
+    font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:600;
+    text-align:left; padding:14px 18px; border:1.5px solid var(--line);
+    border-radius:9px; background:rgba(255,255,255,.55); color:var(--ink);
+    cursor:pointer; transition:all .15s;
+  }
+  .choice:hover{border-color:var(--gold);background:rgba(184,137,59,.08);}
+  .choice.picked{border-color:var(--ink);background:rgba(31,50,83,.07);}
+  .choice.bad{border-color:var(--stamp-red);background:rgba(168,68,58,.1);color:var(--stamp-red);}
+  .choice.good{border-color:var(--green);background:rgba(63,122,74,.12);color:var(--green);}
+  /* classement */
+  .rank-list{display:flex;flex-direction:column;gap:8px;}
+  .rank-item{
+    display:flex;align-items:center;gap:12px;
+    font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;
+    padding:12px 16px;border:1.5px solid var(--line);border-radius:9px;
+    background:rgba(255,255,255,.6);color:var(--ink);cursor:grab;
+    transition:background .15s,border-color .15s;
+  }
+  .rank-item:active{cursor:grabbing;}
+  .rank-item.dragging{opacity:.4;border-style:dashed;}
+  .rank-item.over{border-color:var(--gold);background:rgba(184,137,59,.1);}
+  .rank-num{
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;
+    width:26px;height:26px;border-radius:50%;flex-shrink:0;
+    background:var(--ink);color:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .rank-grip{margin-left:auto;color:var(--line);font-size:18px;letter-spacing:-2px;}
+  .btn{
+    width:100%; font-family:'Oswald',sans-serif; font-weight:600; font-size:15px;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--cream);
+    background:var(--ink); border:none; border-radius:9px;
+    padding:15px; margin-top:14px; cursor:pointer;
+    transition:transform .12s, background .2s;
+  }
+  .btn:hover{background:var(--ink-soft);}
+  .btn:active{transform:scale(.98);}
+  .feedback{
+    margin-top:14px; font-size:18px; font-weight:600;
+    min-height:24px; text-align:center; transition:opacity .2s;
+  }
+  .feedback.wrong{color:var(--stamp-red);}
+  .feedback.right{color:var(--green);}
+  .feedback.info{color:var(--ink-soft);font-weight:500;font-style:italic;}
+  .reveal{display:none;text-align:center;animation:rise .55s cubic-bezier(.2,.7,.2,1) both;}
+  .reveal.show{display:block;}
+  .form.hide{display:none;}
+  .letter-stamp{
+    width:118px;height:118px;margin:8px auto 6px;
+    border:3px double var(--stamp-red);border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--stamp-red);transform:rotate(-8deg);
+    box-shadow:inset 0 0 18px rgba(168,68,58,.12);
+  }
+  .letter-stamp .big{font-family:'Oswald',sans-serif;font-weight:600;font-size:58px;line-height:1;}
+  .letter-stamp .sub{font-family:'Oswald',sans-serif;font-size:9px;letter-spacing:.16em;text-transform:uppercase;margin-top:4px;}
+  .reveal h3{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px;}
+  .reveal .letter-line{font-size:20px;color:var(--ink-soft);margin-bottom:6px;}
+  .case-badge{
+    display:inline-block;font-family:'Oswald',sans-serif;font-weight:600;
+    font-size:14px;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--gold);color:var(--paper);
+    padding:7px 16px;border-radius:20px;margin-bottom:16px;
+  }
+  .next-clue{
+    background:rgba(184,137,59,.1);border:1px dashed var(--gold);
+    border-radius:10px;padding:18px;margin-top:6px;
+  }
+  .next-clue .ico{font-size:24px;margin-bottom:6px;}
+  .next-clue .clue-label{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+  .next-clue .clue-text{font-size:21px;font-weight:600;line-height:1.35;color:var(--ink);}
+  .final-note{margin-top:18px;font-style:italic;font-size:17px;color:var(--ink-soft);}
+  .footer{
+    text-align:center;font-family:'Oswald',sans-serif;font-size:10px;
+    letter-spacing:.16em;text-transform:uppercase;color:#a89a76;
+    padding:14px;border-top:1px dashed var(--line);
+  }
+  .err-box{padding:40px 28px;text-align:center;}
+  .err-box p{font-size:19px;color:var(--ink-soft);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="ticket" id="ticket"></div>
+<script>
+/* =====================================================================
+   PASSEPORT DE VOYAGE - JEU DU MOT MYSTERE
+   Mot mystere : BADGE (cases 1-2-3-4-5 = B-A-D-G-E)
+   L'ordre des QR est MELANGE pour empecher de deviner le mot.
+   Chaque QR pointe vers cette page avec ?e=1 ... ?e=5
+   ===================================================================== */
+var MAX_ATTEMPTS = 5;
+
+var PERU_VB = "0 0 227 326";
+var PERU_D  = "M197.5,326.0L191.5,324.0L189.5,325.0L188.0,323.5L189.0,319.5L187.5,318.0L148.5,297.0L113.0,270.5L111.0,266.5L111.0,259.5L95.0,233.5L92.0,223.5L64.0,188.5L62.0,183.5L62.0,177.5L55.0,170.5L54.0,161.5L39.0,144.5L39.0,142.5L40.5,142.0L46.0,149.5L49.0,150.5L49.0,147.5L46.0,142.5L42.0,140.5L43.0,135.5L42.0,132.5L37.0,128.5L38.0,124.5L28.5,120.0L15.0,107.5L18.5,108.0L31.5,119.0L35.0,117.5L34.0,115.5L17.5,103.0L12.5,101.0L10.0,95.5L0.0,86.5L3.5,82.0L7.5,80.0L14.5,81.0L21.5,86.0L28.0,85.5L27.5,83.0L21.5,81.0L9.0,72.5L9.0,66.5L10.5,65.0L14.5,66.0L15.0,60.5L23.5,54.0L26.0,56.5L23.0,62.5L23.0,66.5L24.5,68.0L41.5,79.0L49.5,80.0L54.0,72.5L56.0,59.5L59.5,56.0L87.5,44.0L100.0,33.5L106.0,23.5L107.0,18.5L104.0,5.5L109.5,0.0L114.5,0.0L127.0,14.5L137.0,22.5L136.0,31.5L137.5,33.0L158.5,42.0L166.5,42.0L179.5,34.0L184.5,33.0L188.0,39.5L190.0,53.5L202.0,58.5L200.5,62.0L195.0,64.5L199.5,69.0L190.5,70.0L184.5,74.0L170.5,77.0L159.5,83.0L151.0,90.5L151.0,94.5L154.0,99.5L143.0,122.5L143.0,127.5L145.0,131.5L143.0,142.5L144.5,145.0L149.5,146.0L152.0,148.5L153.0,155.5L161.5,165.0L166.5,167.0L175.5,162.0L177.0,163.5L176.0,171.5L184.0,178.5L188.5,185.0L193.5,187.0L202.5,187.0L211.5,199.0L224.5,203.0L227.0,205.5L225.0,216.5L222.0,219.5L222.0,236.5L216.0,243.5L222.0,251.5L216.0,256.5L216.0,259.5L221.0,272.5L227.0,280.5L227.0,283.5L223.5,288.0L219.5,287.0L210.0,298.5L208.0,302.5L215.0,308.5L197.5,326.0Z";
+
+var ENIGMAS = {
+  1: {
+    stampLabel:"Escale 01 - Embarquement",
+    type:"QCM - Geographie",
+    question:"Combien d'iles compte la Polynesie francaise ?",
+    hint:"Repartis en 5 archipels dans le Pacifique Sud.",
+    mode:"qcm",
+    choices:["78 iles","118 iles","156 iles","204 iles"],
+    correct:1,
+    letter:"D", caseNum:3,
+    nextClue:"Cherche le prochain tampon la ou l'on pose son manteau en arrivant.",
+    clueIcon:"\ud83e\udde5"
+  },
+  2: {
+    stampLabel:"Escale 02 - Douanes",
+    type:"Devine le pays a sa forme",
+    question:"Quel pays d'Amerique du Sud reconnais-tu a cette silhouette ?",
+    hint:"Machu Picchu, lamas, ancien empire inca...",
+    mode:"shape",
+    answers:["perou","peru","le perou"],
+    letter:"G", caseNum:4,
+    nextClue:"Direction le buffet ! Le prochain QR t'attend pres des saveurs du monde.",
+    clueIcon:"\ud83c\udf7d\ufe0f"
+  },
+  3: {
+    stampLabel:"Escale 03 - Transit",
+    type:"Question - Cultures du monde",
+    question:"Environ combien de langues sont parlees dans le monde ?",
+    hint:"Un indice : c'est de l'ordre de plusieurs milliers. Fourchette large acceptee.",
+    mode:"text",
+    answers:["7000","6000","6500","7 000","6 000"],
+    accept:function(n){var x=parseInt(n,10);return x>=5500 && x<=7500;},
+    letter:"B", caseNum:1,
+    nextClue:"Le tampon suivant veille la ou la musique te fait danser.",
+    clueIcon:"\ud83c\udfb6"
+  },
+  4: {
+    stampLabel:"Escale 04 - Correspondance",
+    type:"Classement - glisse dans le bon ordre",
+    question:"Remets les 5 langues les plus parlees du monde, de la 1re a la 5e place.",
+    hint:"Glisse les etiquettes. Une inversion = on valide quand meme.",
+    mode:"rank",
+    items:["Anglais","Mandarin","Hindi","Espagnol","Francais"],
+    letter:"E", caseNum:5,
+    nextClue:"Plus qu'une escale ! Le dernier QR se cache pres de l'entree, la ou ton voyage a commence.",
+    clueIcon:"\ud83d\udeaa"
+  },
+  5: {
+    stampLabel:"Escale 05 - Destination finale",
+    type:"Enigme du voyageur",
+    question:"Je relie deux mers et coupe un continent en deux. Sans moi, les bateaux feraient le tour de l'Afrique. Ouvert en 1869, je traverse l'Egypte. Qui suis-je ?",
+    hint:"Un canal celebre... pense a l'autre grand canal, mais cote Egypte.",
+    mode:"text",
+    answers:["canal de suez","suez","le canal de suez"],
+    letter:"A", caseNum:2,
+    nextClue:"Bravo voyageur ! Tu as recolte les 5 lettres. Remplis les cases de ton passeport et decouvre le mot mystere.",
+    clueIcon:"\ud83c\udfc6",
+    isFinal:true
+  }
+};
+
+function getEnigmaId(){
+  var p=new URLSearchParams(window.location.search);
+  var e=parseInt(p.get('e'),10);
+  return (e>=1 && e<=5)?e:null;
+}
+function norm(s){
+  return s.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+}
+var ticket=document.getElementById('ticket');
+
+function renderError(){
+  ticket.innerHTML='<div class="err-box"><span class="stamp">QR non reconnu</span>'+
+    '<p>Ce QR code ne correspond a aucune escale du jeu.<br>'+
+    'Scanne l\u2019un des 5 tampons caches dans la salle !</p></div>';
+}
+
+function shellHTML(E,id){
+  var pills="";
+  for(var n=1;n<=5;n++){
+    var cls="pill";
+    if(n<id)cls+=" done"; if(n===id)cls+=" current";
+    pills+='<div class="'+cls+'"></div>';
+  }
+  return '<div class="stub"><div class="stub-row">'+
+    '<h1>Passeport de Voyage</h1><span class="plane">\u2708</span></div>'+
+    '<h2>Anniversaire de Sacha - 20 ans</h2>'+
+    '<div class="progress-pills">'+pills+'</div></div>'+
+    '<div class="body"><div class="form" id="form"></div>'+
+    '<div class="reveal" id="reveal"></div></div>'+
+    '<div class="footer">Edition speciale fete - Voyage autour du monde</div>';
+}
+
+function buildInput(E){
+  if(E.mode==="qcm"){
+    var h='<div class="choices">';
+    for(var i=0;i<E.choices.length;i++)
+      h+='<button class="choice" data-i="'+i+'">'+E.choices[i]+'</button>';
+    return h+'</div><div class="feedback" id="feedback"></div>';
+  }
+  if(E.mode==="rank"){
+    var h='<div class="rank-list" id="ranklist">';
+    // ordre melange au depart
+    var order=[2,4,0,3,1];
+    for(var k=0;k<order.length;k++){
+      h+='<div class="rank-item" draggable="true" data-name="'+E.items[order[k]]+'">'+
+         '<span class="rank-num">'+(k+1)+'</span>'+E.items[order[k]]+
+         '<span class="rank-grip">\u22ee\u22ee</span></div>';
+    }
+    h+='</div><button class="btn" id="submit">Valider le classement</button>';
+    return h+'<div class="feedback" id="feedback"></div>';
+  }
+  // text + shape
+  var shapeHTML = (E.mode==="shape")
+    ? '<div class="country-shape"><svg viewBox="'+PERU_VB+'" xmlns="http://www.w3.org/2000/svg"><path d="'+PERU_D+'" fill="#2e4057"/></svg></div>'
+    : '';
+  return shapeHTML+
+    '<input type="text" id="answer" placeholder="Ta reponse ici..." autocomplete="off">'+
+    '<button class="btn" id="submit">Valider ma reponse</button>'+
+    '<div class="feedback" id="feedback"></div>';
+}
+
+function renderEnigma(id){
+  var E=ENIGMAS[id];
+  var attempts=0;
+  ticket.innerHTML=shellHTML(E,id);
+  var form=document.getElementById('form');
+  var reveal=document.getElementById('reveal');
+
+  form.innerHTML=
+    '<span class="stamp">'+E.stampLabel+'</span>'+
+    '<div class="question-label">'+E.type+'</div>'+
+    '<div class="question">'+E.question+'</div>'+
+    '<div class="hint-type">'+E.hint+'</div>'+
+    buildInput(E);
+
+  reveal.innerHTML=
+    '<div class="letter-stamp"><span class="big">'+E.letter+'</span>'+
+    '<span class="sub">Valide</span></div>'+
+    '<h3>Lettre obtenue</h3>'+
+    '<div class="letter-line">Tu as gagne la lettre <strong>'+E.letter+'</strong></div>'+
+    '<div class="case-badge">A noter dans la CASE N\u00b0'+E.caseNum+' du passeport</div>'+
+    '<div class="next-clue"><div class="ico">'+E.clueIcon+'</div>'+
+    '<div class="clue-label">'+(E.isFinal?'Mot mystere complet':'Indice - prochain QR code')+'</div>'+
+    '<div class="clue-text">'+E.nextClue+'</div></div>'+
+    (E.isFinal?'<div class="final-note">Remplis les cases 1 a 5 dans l\u2019ordre : le mot mystere se devoile !</div>':'');
+
+  var feedback=document.getElementById('feedback');
+  function win(){form.classList.add('hide');reveal.classList.add('show');
+    window.scrollTo({top:0,behavior:'smooth'});}
+
+  function softFail(){
+    var left=MAX_ATTEMPTS-attempts;
+    if(left>0){
+      feedback.className='feedback wrong';
+      feedback.textContent='Pas tout a fait... encore '+left+' essai'+(left>1?'s':'')+'.';
+    }else{
+      feedback.className='feedback info';
+      feedback.textContent='Pas grave voyageur - on te donne la lettre quand meme !';
+      setTimeout(win,1100);
+    }
+  }
+
+  if(E.mode==="qcm"){
+    var done=false;
+    var btns=form.querySelectorAll('.choice');
+    btns.forEach(function(b){
+      b.addEventListener('click',function(){
+        if(done)return;
+        attempts++;
+        var i=parseInt(b.dataset.i,10);
+        if(i===E.correct){
+          done=true;
+          b.classList.add('good');
+          feedback.className='feedback right';
+          feedback.textContent='Bonne reponse ! \ud83c\udf89';
+          setTimeout(win,750);
+        }else{
+          b.classList.add('bad');b.disabled=true;
+          if(attempts>=MAX_ATTEMPTS){
+            done=true;
+            btns[E.correct].classList.add('good');
+          }
+          softFail();
+        }
+      });
+    });
+  }
+  else if(E.mode==="rank"){
+    var list=document.getElementById('ranklist');
+    var dragEl=null;
+    function refreshNums(){
+      var items=list.querySelectorAll('.rank-item');
+      for(var i=0;i<items.length;i++)
+        items[i].querySelector('.rank-num').textContent=(i+1);
+    }
+    list.addEventListener('dragstart',function(e){
+      dragEl=e.target.closest('.rank-item');
+      if(dragEl)dragEl.classList.add('dragging');
+    });
+    list.addEventListener('dragend',function(){
+      if(dragEl)dragEl.classList.remove('dragging');
+      list.querySelectorAll('.rank-item').forEach(function(x){x.classList.remove('over');});
+      dragEl=null;refreshNums();
+    });
+    list.addEventListener('dragover',function(e){
+      e.preventDefault();
+      var t=e.target.closest('.rank-item');
+      if(!t||t===dragEl)return;
+      list.querySelectorAll('.rank-item').forEach(function(x){x.classList.remove('over');});
+      t.classList.add('over');
+      var r=t.getBoundingClientRect();
+      var after=(e.clientY-r.top)/r.height>0.5;
+      if(after)t.after(dragEl);else t.before(dragEl);
+    });
+    // support tactile simple : fleches haut/bas au tap
+    list.querySelectorAll('.rank-item').forEach(function(it){
+      it.addEventListener('click',function(){
+        // tap = descend l'element (cycle simple pour mobile sans drag)
+      });
+    });
+    var correctOrder=["Anglais","Mandarin","Hindi","Espagnol","Francais"];
+    document.getElementById('submit').addEventListener('click',function(){
+      attempts++;
+      var cur=[];
+      list.querySelectorAll('.rank-item').forEach(function(x){cur.push(x.dataset.name);});
+      var diffs=0;
+      for(var i=0;i<5;i++) if(cur[i]!==correctOrder[i])diffs++;
+      if(diffs===0){
+        feedback.className='feedback right';
+        feedback.textContent='Classement parfait ! \ud83c\udf89';
+        setTimeout(win,800);
+      }else if(diffs<=2 && attempts>=1){
+        // une simple inversion (2 cases) toleree
+        feedback.className='feedback right';
+        feedback.textContent='Presque parfait - on valide ! \ud83d\udc4d';
+        setTimeout(win,900);
+      }else{
+        softFail();
+      }
+    });
+    refreshNums();
+  }
+  else{
+    var input=document.getElementById('answer');
+    function check(){
+      var val=norm(input.value);
+      if(!val){feedback.className='feedback info';
+        feedback.textContent='Ecris d\u2019abord une reponse \u270d\ufe0f';return;}
+      attempts++;
+      var ok=E.answers.some(function(a){
+        var na=norm(a);return na===val||val.indexOf(na)>-1;
+      });
+      if(!ok&&E.accept){ok=E.accept(val.replace(/[^0-9]/g,''));}
+      if(ok){
+        feedback.className='feedback right';
+        feedback.textContent='Bonne reponse ! \ud83c\udf89';
+        setTimeout(win,700);
+      }else{
+        softFail();
+        if(attempts<MAX_ATTEMPTS)input.select();
+      }
+    }
+    document.getElementById('submit').addEventListener('click',check);
+    input.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+    input.focus();
+  }
+}
+
+var id=getEnigmaId();
+if(id===null){renderError();}else{renderEnigma(id);}
+</script>
+</body>
+</html>
